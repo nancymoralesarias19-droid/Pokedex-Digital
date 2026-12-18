@@ -6,4 +6,6 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 public interface PokemonFavoritoRepository
         extends MongoRepository<PokemonFavorito, String> {
 
+    boolean existsByNumero(int numero);
+
 }

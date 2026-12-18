@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial de consultas | Pokédex Digital</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f2f2f2; color: #222; font-family: Arial, sans-serif; }
+    header { padding: 26px 16px; background: #d32f2f; color: #fff; text-align: center; }
+    main { max-width: 1050px; margin: 0 auto; padding: 26px 16px 50px; min-height: 340px; }
+    nav { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+    nav a, .tarjeta a { padding: 10px 16px; background: #222; color: white; text-decoration: none; border-radius: 8px; display: inline-block; }
+    nav a:hover, .tarjeta a:hover { background: #444; }
+    a:focus-visible { outline: 3px solid #d32f2f; outline-offset: 3px; }
+    .resumen, .vacio { background: #fff; padding: 16px 22px; border-radius: 12px; margin: 17px 0 23px; }
+    .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+    .tarjeta { padding: 22px 16px; border-radius: 14px; background: white; text-align: center; box-shadow: 0 4px 12px #0002; }
+    .tarjeta h2 { text-transform: capitalize; }
+    .tarjeta img { width: 140px; height: 140px; object-fit: contain; image-rendering: pixelated; }
+    .fecha { color: #555; overflow-wrap: anywhere; font-size: 0.9rem; }
+    footer { padding: 15px; background: #222; color: white; text-align: center; }
+  </style>
+</head>
+<body>
+<header><h1>📋 Historial de consultas</h1><p>Pokédex Digital</p></header>
+<main>
+  <nav aria-label="Navegación principal">
+    <a th:href="@{/}" href="/">← Inicio</a>
+    <a th:href="@{/mis-favoritos}" href="/mis-favoritos">❤️ Mis favoritos</a>
+  </nav>
+  <p class="resumen">Total de consultas: <strong th:text="${totalConsultas}">0</strong></p>
+  <p class="vacio" th:if="${consultas == null or #lists.isEmpty(consultas)}">Todavía no hay consultas registradas. Busca un Pokémon para comenzar.</p>
+  <section class="tarjetas" aria-label="Últimas consultas" th:if="${consultas != null and !#lists.isEmpty(consultas)}">
+    <article class="tarjeta" th:each="consulta : ${consultas}">
+      <h2 th:text="${consulta.nombre}">Pokémon</h2>
+      <p>N.º <strong th:text="${consulta.numero}">25</strong></p>
+      <img th:if="${consulta.imagen != null}" th:src="${consulta.imagen}" th:alt="|Imagen de ${consulta.nombre}|" alt="Imagen de Pokémon">
+      <p class="fecha">Consulta: <time th:text="${consulta.fechaConsulta}">Fecha y hora</time></p>
+      <a th:href="@{/buscar(pokemon=${consulta.numero})}" href="/buscar">Ver Pokémon</a>
+    </article>
+  </section>
+</main>
+<footer>Pokédex Digital - Programación II</footer>
+</body>
+</html>

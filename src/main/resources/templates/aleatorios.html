@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consulta aleatoria por tipo | Pokédex Digital</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: #222; background: #f2f2f2; }
+    header { background: #d32f2f; color: white; text-align: center; padding: 28px 15px; }
+    main { max-width: 1080px; margin: 0 auto; padding: 26px 16px 48px; min-height: 320px; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    nav a { background: #222; color: white; padding: 11px 15px; border-radius: 8px; text-decoration: none; }
+    nav a:hover { background: #444; }
+    .panel { background: white; padding: 22px; border-radius: 14px; box-shadow: 0 3px 12px #0002; margin-bottom: 22px; }
+    label { font-weight: bold; display: block; margin-bottom: 10px; }
+    select { width: 100%; max-width: 280px; padding: 11px; font-size: 16px; border: 1px solid #aaa; border-radius: 8px; background: white; }
+    button { background: #d32f2f; color: white; border: none; padding: 12px 20px; font-size: 16px; border-radius: 8px; cursor: pointer; margin: 8px; }
+    button:hover { background: #a71919; }
+    button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid #222; outline-offset: 3px; }
+    .error { color: #a71919; font-weight: bold; }
+    .info { color: #444; }
+    .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; }
+    .tarjeta { background: white; border-radius: 14px; padding: 21px 15px; text-align: center; box-shadow: 0 3px 12px #0002; }
+    .tarjeta h2 { text-transform: capitalize; font-size: 1.25rem; }
+    .tarjeta img { width: 145px; height: 145px; object-fit: contain; image-rendering: pixelated; }
+    .tipos { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0; }
+    .tipo { display: inline-block; background: #efefef; border-radius: 18px; padding: 5px 11px; text-transform: capitalize; }
+    .ver { background: #222; color: white; text-decoration: none; padding: 10px 16px; border-radius: 8px; display: inline-block; margin-top: 8px; }
+    footer { background: #222; color: white; text-align: center; padding: 16px; }
+  </style>
+</head>
+<body>
+<header><h1>🎲 Pokémon aleatorios por tipo</h1><p>Pokédex Digital</p></header>
+<main>
+  <nav aria-label="Navegación principal">
+    <a th:href="@{/}" href="/">← Inicio</a>
+    <a th:href="@{/mis-favoritos}" href="/mis-favoritos">❤️ Favoritos</a>
+    <a th:href="@{/historial}" href="/historial">📋 Historial</a>
+  </nav>
+  <section class="panel">
+    <h2>Descubre Pokémon de un tipo</h2>
+    <p>Elige un tipo para obtener una selección aleatoria de hasta 10 Pokémon diferentes.</p>
+    <form method="get" th:action="@{/aleatorios}" action="/aleatorios">
+      <label for="tipo">Tipo de Pokémon</label>
+      <select id="tipo" name="tipo" required>
+        <option value="" th:selected="${tipoSeleccionado == null or tipoSeleccionado == ''}">Selecciona un tipo</option>
+        <option value="normal" th:selected="${tipoSeleccionado == 'normal'}">Normal</option>
+        <option value="fire" th:selected="${tipoSeleccionado == 'fire'}">Fuego</option>
+        <option value="water" th:selected="${tipoSeleccionado == 'water'}">Agua</option>
+        <option value="electric" th:selected="${tipoSeleccionado == 'electric'}">Eléctrico</option>
+        <option value="grass" th:selected="${tipoSeleccionado == 'grass'}">Planta</option>
+        <option value="ice" th:selected="${tipoSeleccionado == 'ice'}">Hielo</option>
+        <option value="fighting" th:selected="${tipoSeleccionado == 'fighting'}">Lucha</option>
+        <option value="poison" th:selected="${tipoSeleccionado == 'poison'}">Veneno</option>
+        <option value="ground" th:selected="${tipoSeleccionado == 'ground'}">Tierra</option>
+        <option value="flying" th:selected="${tipoSeleccionado == 'flying'}">Volador</option>
+        <option value="psychic" th:selected="${tipoSeleccionado == 'psychic'}">Psíquico</option>
+        <option value="bug" th:selected="${tipoSeleccionado == 'bug'}">Bicho</option>
+        <option value="rock" th:selected="${tipoSeleccionado == 'rock'}">Roca</option>
+        <option value="ghost" th:selected="${tipoSeleccionado == 'ghost'}">Fantasma</option>
+        <option value="dragon" th:selected="${tipoSeleccionado == 'dragon'}">Dragón</option>
+        <option value="dark" th:selected="${tipoSeleccionado == 'dark'}">Siniestro</option>
+        <option value="steel" th:selected="${tipoSeleccionado == 'steel'}">Acero</option>
+        <option value="fairy" th:selected="${tipoSeleccionado == 'fairy'}">Hada</option>
+      </select>
+      <button type="submit">🎲 Generar selección aleatoria</button>
+    </form>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p class="info" th:if="${mensaje}" th:text="${mensaje}"></p>
+  </section>
+  <section class="tarjetas" aria-label="Pokémon seleccionados" th:if="${pokemon != null and !#lists.isEmpty(pokemon)}">
+    <article class="tarjeta" th:each="p : ${pokemon}">
+      <h2 th:text="${p.nombre}">Pokémon</h2>
+      <p>N.º <strong th:text="${p.numero}">0</strong></p>
+      <img th:if="${p.imagen != null}" th:src="${p.imagen}" th:alt="|Imagen de ${p.nombre}|" alt="Imagen del Pokémon">
+      <div class="tipos"><span class="tipo" th:each="t : ${p.tipos}" th:text="${t}">Tipo</span></div>
+      <a class="ver" th:href="@{/buscar(pokemon=${p.numero})}" href="/buscar">Ver ficha</a>
+    </article>
+  </section>
+</main>
+<footer>Pokédex Digital - Programación II</footer>
+</body>
+</html>

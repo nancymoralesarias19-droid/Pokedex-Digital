@@ -27,6 +27,19 @@ public class FavoritoService {
     }
 
     public PokemonFavorito guardarFavorito(PokemonFavorito pokemon) {
+
+        if (pokemon == null || pokemon.getNumero() <= 0) {
+            throw new IllegalArgumentException(
+                "Los datos del Pokemon no son validos."
+            );
+        }
+
+        if (repositorio.existsByNumero(pokemon.getNumero())) {
+            throw new IllegalArgumentException(
+                "Este Pokemon ya esta en tus favoritos."
+            );
+        }
+
         return repositorio.save(pokemon);
     }
 
@@ -39,14 +52,20 @@ public class FavoritoService {
         Map<String, Object> datos =
                 pokeApiAdapter.buscarPokemon(consulta);
 
-        if (datos == null) {
+        if (datos == null || datos.get("id") == null) {
             throw new IllegalArgumentException(
-                "No se encontraron datos del Pokémon."
+                "No se encontraron datos del Pokemon."
             );
         }
 
         String nombre = (String) datos.get("name");
         int numero = ((Number) datos.get("id")).intValue();
+
+        if (repositorio.existsByNumero(numero)) {
+            throw new IllegalArgumentException(
+                "Este Pokemon ya esta en tus favoritos."
+            );
+        }
 
         @SuppressWarnings("unchecked")
         Map<String, Object> sprites =
@@ -81,6 +100,6 @@ public class FavoritoService {
                 tipo
         );
 
-        return repositorio.save(favorito);
+        return guardarFavorito(favorito);
     }
 }
