@@ -1,76 +1,113 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pokédex Digital</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; background: #f2f2f2; text-align: center; margin: 0; color: #222; }
-        header { background: #d32f2f; color: white; padding: 28px 15px; }
-        main { padding: 32px 15px 48px; }
-        .contenedor { background: white; padding: 28px 20px; border-radius: 15px; max-width: 650px; margin: 0 auto; box-shadow: 0 4px 12px #0002; }
-        .enlace { display: inline-block; background: #222; color: white; text-decoration: none; padding: 12px 18px; border-radius: 8px; margin: 10px 0; }
-        input[type=text] { padding: 12px; width: 260px; max-width: 100%; border: 1px solid #aaa; border-radius: 8px; font-size: 16px; }
-        button { padding: 12px 18px; background: #d32f2f; color: white; border: 0; border-radius: 8px; cursor: pointer; font-size: 16px; margin: 9px 5px; }
-        button:hover { background: #a71919; }
-        button.favorito { background: #222; }
-        .error { color: #b71c1c; font-weight: bold; }
-        .exito { color: #146b22; font-weight: bold; }
-        .resultado { border-top: 1px solid #ddd; margin-top: 25px; padding-top: 20px; }
-        .resultado img { width: 160px; height: 160px; image-rendering: pixelated; }
-        .resultado h2 { text-transform: capitalize; }
-        ul { display: inline-block; text-align: left; }
-        .estadisticas { list-style: none; padding: 0; display: block; max-width: 470px; margin: 15px auto; }
-        .estadisticas li { margin: 12px 0; text-align: left; }
-        .estadisticas label { display: flex; justify-content: space-between; gap: 10px; text-transform: capitalize; margin-bottom: 5px; }
-        progress { display: block; width: 100%; height: 16px; accent-color: #d32f2f; }
-        footer { background: #222; color: white; padding: 15px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokédex Digital</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: #222; background: #f3f3f3; }
+    header { padding: 26px 16px; background: #d32f2f; color: white; text-align: center; }
+    main { max-width: 800px; margin: 0 auto; padding: 24px 14px 45px; }
+    .panel { background: white; border-radius: 16px; box-shadow: 0 4px 12px #0002; padding: 24px 18px; margin-bottom: 20px; }
+    .centrado { text-align: center; }
+    nav { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; margin: 18px 0; }
+    nav a { background: #222; color: white; text-decoration: none; padding: 11px 15px; border-radius: 8px; }
+    input[type=text] { font-size: 16px; padding: 12px; border: 1px solid #aaa; border-radius: 8px; width: min(100%, 275px); }
+    button { padding: 12px 18px; margin: 7px; background: #d32f2f; color: #fff; border: 0; border-radius: 8px; font-size: 16px; cursor: pointer; }
+    button:hover { background: #a71919; }
+    button:focus-visible, nav a:focus-visible { outline: 3px solid #222; outline-offset: 3px; }
+    h2.nombre { text-transform: capitalize; }
+    .imagenes { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+    .imagenes figure { margin: 0; }
+    .imagenes img { width: 155px; height: 155px; object-fit: contain; image-rendering: pixelated; }
+    figcaption { color: #555; font-size: .9rem; }
+    .etiquetas { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .etiquetas li { background: #efefef; border-radius: 18px; padding: 7px 13px; text-transform: capitalize; }
+    .datos { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+    .datos p { background: #f5f5f5; border-radius: 8px; padding: 10px 16px; margin: 0; }
+    .lista { padding-left: 23px; text-align: left; }
+    .lista li { padding: 5px 0; text-transform: capitalize; }
+    .estadisticas { list-style: none; padding: 0; max-width: 500px; margin: 12px auto; }
+    .estadisticas li { margin: 12px 0; }
+    .estadisticas label { display: flex; justify-content: space-between; gap: 10px; text-transform: capitalize; }
+    progress { width: 100%; height: 17px; accent-color: #d32f2f; }
+    .error { color: #b71c1c; font-weight: bold; }
+    .exito { color: #176f35; font-weight: bold; }
+    footer { background: #222; color: white; text-align: center; padding: 16px; }
+  </style>
 </head>
 <body>
-    <header>
-        <h1>Pokédex Digital</h1>
-        <p>Proyecto Final - Programación II</p>
-    </header>
-    <main>
-        <div class="contenedor">
-            <h2>¡Bienvenido a tu Pokédex!</h2>
-            <p>Explora el maravilloso mundo Pokémon.</p>
-            <a class="enlace" th:href="@{/mis-favoritos}" href="/mis-favoritos">❤️ Ver mis favoritos</a>
-            <h3>Buscar Pokémon</h3>
-            <form method="get" th:action="@{/buscar}" action="/buscar">
-                <input type="text" name="pokemon" placeholder="Nombre o número del Pokémon" required th:value="${consulta}">
-                <button type="submit">Buscar Pokémon</button>
-            </form>
-            <p class="error" th:if="${error}" th:text="${error}"></p>
-            <p class="exito" th:if="${mensaje}" th:text="${mensaje}"></p>
-            <p class="error" th:if="${mensajeError}" th:text="${mensajeError}"></p>
-            <section class="resultado" th:if="${numero != null}">
-                <h2 th:text="${nombre}">Pokémon</h2>
-                <p>Número: <strong th:text="${numero}">25</strong></p>
-                <img th:if="${imagen != null}" th:src="${imagen}" th:alt="|Imagen de ${nombre}|">
-                <form method="post" th:action="@{/favoritos/agregar}" action="/favoritos/agregar">
-                    <input type="hidden" name="pokemon" th:value="${nombre}">
-                    <button type="submit" class="favorito">❤️ Agregar a favoritos</button>
-                </form>
-                <h3>Tipos</h3>
-                <ul><li th:each="tipo : ${tipos}" th:text="${tipo['type']['name']}">electric</li></ul>
-                <h3>Estadísticas</h3>
-                <ul class="estadisticas">
-                    <li th:each="dato : ${estadisticas}">
-                        <label>
-                            <span th:text="${dato['stat']['name']}">hp</span>
-                            <strong th:text="${dato['base_stat']}">45</strong>
-                        </label>
-                        <progress max="255" value="45" th:value="${dato['base_stat']}"></progress>
-                    </li>
-                </ul>
-            </section>
-        </div>
-    </main>
-    <footer><p>Pokédex Digital - Programación II</p></footer>
+<header><h1>Pokédex Digital</h1><p>Proyecto Final - Programación II</p></header>
+<main>
+  <section class="panel centrado">
+    <h2>¡Bienvenido a tu Pokédex!</h2>
+    <nav aria-label="Navegación principal">
+      <a th:href="@{/}" href="/">Inicio</a>
+      <a th:href="@{/aleatorios}" href="/aleatorios">🎲 Aleatorios</a>
+      <a th:href="@{/mis-favoritos}" href="/mis-favoritos">❤️ Favoritos</a>
+      <a th:href="@{/historial}" href="/historial">📋 Historial</a>
+    </nav>
+    <h3>Buscar Pokémon</h3>
+    <form method="get" th:action="@{/buscar}" action="/buscar">
+      <input type="text" name="pokemon" placeholder="Nombre o número" required th:value="${consulta}" aria-label="Nombre o número del Pokémon">
+      <button type="submit">Buscar Pokémon</button>
+    </form>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+    <p class="error" th:if="${mensajeError}" th:text="${mensajeError}"></p>
+    <p class="exito" th:if="${mensaje}" th:text="${mensaje}"></p>
+  </section>
+
+  <div th:if="${numero != null}">
+    <section class="panel centrado">
+      <h2 class="nombre" th:text="${nombre}">Pokémon</h2>
+      <p>N.º <strong th:text="${numero}">25</strong></p>
+      <div class="imagenes">
+        <figure th:if="${imagen != null}">
+          <img th:src="${imagen}" th:alt="|Imagen de ${nombre}|" alt="Pokémon">
+          <figcaption>Imagen normal</figcaption>
+        </figure>
+        <figure th:if="${imagenShiny != null}">
+          <img th:src="${imagenShiny}" th:alt="|Imagen shiny de ${nombre}|" alt="Pokémon shiny">
+          <figcaption>Imagen shiny</figcaption>
+        </figure>
+      </div>
+      <form method="post" th:action="@{/favoritos/agregar}" action="/favoritos/agregar">
+        <input type="hidden" name="pokemon" th:value="${nombre}">
+        <button type="submit">❤️ Agregar a favoritos</button>
+      </form>
+      <h3>Tipos</h3>
+      <ul class="etiquetas"><li th:each="tipo : ${tipos}" th:text="${tipo['type']['name']}">Tipo</li></ul>
+      <div class="datos">
+        <p th:if="${altura != null}">Altura: <strong th:text="${altura}">0.4</strong> m</p>
+        <p th:if="${peso != null}">Peso: <strong th:text="${peso}">6.0</strong> kg</p>
+        <p th:if="${experiencia != null}">Experiencia base: <strong th:text="${experiencia}">0</strong></p>
+      </div>
+    </section>
+    <section class="panel">
+      <h3>Habilidades</h3>
+      <ul class="lista" th:if="${habilidades != null and !#lists.isEmpty(habilidades)}">
+        <li th:each="habilidad : ${habilidades}">
+          <span th:text="${habilidad['ability']['name']}">Habilidad</span>
+          <strong th:if="${habilidad['is_hidden'] == true}"> (oculta)</strong>
+        </li>
+      </ul>
+      <h3>Estadísticas base</h3>
+      <ul class="estadisticas">
+        <li th:each="dato : ${estadisticas}">
+          <label><span th:text="${dato['stat']['name']}">hp</span><strong th:text="${dato['base_stat']}">45</strong></label>
+          <progress max="255" value="45" th:value="${dato['base_stat']}"></progress>
+        </li>
+      </ul>
+      <h3>Movimientos (primeros 8)</h3>
+      <ul class="lista" th:if="${movimientos != null and !#lists.isEmpty(movimientos)}">
+        <li th:each="movimiento, estado : ${movimientos}" th:if="${estado.index lt 8}">
+          <span th:text="${movimiento['move']['name']}">Movimiento</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+<footer>Pokédex Digital - Programación II</footer>
 </body>
 </html>
-
-

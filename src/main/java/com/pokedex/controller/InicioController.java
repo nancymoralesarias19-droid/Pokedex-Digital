@@ -39,55 +39,104 @@ public class InicioController {
         model.addAttribute("consulta", pokemon.trim());
 
         try {
+
             Map<String, Object> datos =
                     pokeApiAdapter.buscarPokemon(pokemon);
 
             if (datos == null) {
                 model.addAttribute(
                     "error",
-                    "No se recibieron datos del Pokémon."
+                    "No se recibieron datos del Pokemon."
                 );
                 return "index";
             }
 
             String nombre = (String) datos.get("name");
-            int numero = ((Number) datos.get("id")).intValue();
+
+            int numero =
+                ((Number) datos.get("id")).intValue();
 
             @SuppressWarnings("unchecked")
             Map<String, Object> sprites =
-                    (Map<String, Object>) datos.get("sprites");
+                (Map<String, Object>) datos.get("sprites");
 
             String imagen = sprites != null
-                    ? (String) sprites.get("front_default")
-                    : null;
+                ? (String) sprites.get("front_default")
+                : null;
+
+            String imagenShiny = sprites != null
+                ? (String) sprites.get("front_shiny")
+                : null;
 
             model.addAttribute("nombre", nombre);
             model.addAttribute("numero", numero);
             model.addAttribute("imagen", imagen);
+            model.addAttribute("imagenShiny", imagenShiny);
+
             model.addAttribute("tipos", datos.get("types"));
             model.addAttribute("estadisticas", datos.get("stats"));
 
+            // Caracteristicas fisicas
+            Number altura = (Number) datos.get("height");
+            Number peso = (Number) datos.get("weight");
+
+            if (altura != null) {
+                model.addAttribute(
+                    "altura",
+                    altura.doubleValue() / 10.0
+                );
+            }
+
+            if (peso != null) {
+                model.addAttribute(
+                    "peso",
+                    peso.doubleValue() / 10.0
+                );
+            }
+
+            // Experiencia de combate
+            model.addAttribute(
+                "experiencia",
+                datos.get("base_experience")
+            );
+
+            // Habilidades
+            model.addAttribute(
+                "habilidades",
+                datos.get("abilities")
+            );
+
+            // Movimientos
+            model.addAttribute(
+                "movimientos",
+                datos.get("moves")
+            );
+
+            // Registrar consulta exitosa
             historialService.registrarConsulta(
-                    nombre,
-                    numero,
-                    imagen
+                nombre,
+                numero,
+                imagen
             );
 
         } catch (IllegalArgumentException ex) {
+
             model.addAttribute("error", ex.getMessage());
 
         } catch (RestClientResponseException ex) {
+
             model.addAttribute(
                 "error",
                 ex.getStatusCode().value() == 404
-                    ? "No encontramos ese Pokémon."
-                    : "Error al consultar PokéAPI."
+                    ? "No encontramos ese Pokemon."
+                    : "Error al consultar PokeAPI."
             );
 
         } catch (RestClientException ex) {
+
             model.addAttribute(
                 "error",
-                "No se pudo conectar con PokéAPI."
+                "No se pudo conectar con PokeAPI."
             );
         }
 
