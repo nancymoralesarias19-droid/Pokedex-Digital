@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis favoritos | Pokédex Digital</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; color: #222; background: #f2f2f2; }
+        header { background: #d32f2f; color: white; padding: 28px 16px; text-align: center; }
+        main { max-width: 1050px; margin: 0 auto; padding: 28px 16px 50px; }
+        .volver { display: inline-block; background: #222; color: white; padding: 12px 18px; border-radius: 8px; text-decoration: none; margin-bottom: 22px; }
+        .ordenamiento { text-align: center; background: white; padding: 20px; border-radius: 12px; margin-bottom: 25px; }
+        .boton-orden { display: inline-block; background: #d32f2f; color: white; padding: 12px 18px; margin: 8px; border-radius: 8px; text-decoration: none; font-weight: bold; }
+        .boton-orden:hover, .eliminar:hover { background: #a71919; }
+        .seleccionado { background: #222; }
+        .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .tarjeta { background: white; border-radius: 16px; padding: 22px; text-align: center; box-shadow: 0 4px 12px #0002; }
+        .tarjeta img { width: 160px; height: 160px; object-fit: contain; image-rendering: pixelated; }
+        .tarjeta h2 { text-transform: capitalize; }
+        .tipo { display: inline-block; border-radius: 20px; padding: 6px 14px; background: #efefef; text-transform: capitalize; }
+        .eliminar { background: #d32f2f; color: white; border: none; padding: 12px 18px; border-radius: 8px; cursor: pointer; margin-top: 15px; }
+        .mensaje { color: #146b22; font-weight: bold; text-align: center; }
+        .vacio { background: white; padding: 28px; border-radius: 12px; text-align: center; }
+        footer { background: #222; color: white; text-align: center; padding: 17px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>❤️ Mis Pokémon favoritos</h1>
+        <p>Pokédex Digital</p>
+    </header>
+    <main>
+        <a class="volver" th:href="@{/}" href="/">← Volver a la Pokédex</a>
+
+        <div class="ordenamiento">
+            <h3>Ordenar mis Pokémon favoritos</h3>
+            <a class="boton-orden" th:classappend="${orden == 'nombre'} ? ' seleccionado' : ''"
+               th:href="@{/mis-favoritos(orden='nombre')}" href="/mis-favoritos?orden=nombre">🔤 Ordenar por nombre</a>
+            <a class="boton-orden" th:classappend="${orden == 'numero'} ? ' seleccionado' : ''"
+               th:href="@{/mis-favoritos(orden='numero')}" href="/mis-favoritos?orden=numero">🔢 Ordenar por número</a>
+        </div>
+
+        <p class="mensaje" th:if="${mensaje}" th:text="${mensaje}"></p>
+        <p class="vacio" th:if="${favoritos == null or #lists.isEmpty(favoritos)}">
+            Todavía no tienes Pokémon favoritos. ¡Busca uno y agrégalo!
+        </p>
+
+        <section class="tarjetas" th:if="${favoritos != null and !#lists.isEmpty(favoritos)}">
+            <article class="tarjeta" th:each="favorito : ${favoritos}">
+                <h2 th:text="${favorito.nombre}">Pokémon</h2>
+                <p>N.º <strong th:text="${favorito.numero}">25</strong></p>
+                <img th:if="${favorito.imagen != null}" th:src="${favorito.imagen}"
+                     th:alt="|Imagen de ${favorito.nombre}|">
+                <p><span class="tipo" th:text="${favorito.tipo}">Tipo</span></p>
+                <form method="post" th:action="@{/favoritos/eliminar}" action="/favoritos/eliminar">
+                    <input type="hidden" name="id" th:value="${favorito.id}">
+                    <button class="eliminar" type="submit">🗑️ Eliminar favorito</button>
+                </form>
+            </article>
+        </section>
+    </main>
+    <footer>Pokédex Digital - Programación II</footer>
+</body>
+</html>
